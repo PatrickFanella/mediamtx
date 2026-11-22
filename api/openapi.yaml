@@ -735,6 +735,15 @@ components:
         udpWriteBufferSize:
           type: integer
           format: uint64
+        ui:
+          type: boolean
+          description: Web UI
+        uiAddress:
+          type: string
+        uiServerCert:
+          type: string
+        uiServerKey:
+          type: string
         webrtc:
           type: boolean
           description: WebRTC server

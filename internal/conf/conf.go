@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -306,6 +307,12 @@ type Conf struct {
 	AuthJWTIssuer             string                       `json:"authJWTIssuer"`
 	AuthJWTAudience           string                       `json:"authJWTAudience"`
 
+	// Web UI
+	UI           bool   `json:"ui"`
+	UIAddress    string `json:"uiAddress"`
+	UIServerKey  string `json:"uiServerKey"`
+	UIServerCert string `json:"uiServerCert"`
+
 	// Control API
 	API               bool       `json:"api"`
 	APIAddress        string     `json:"apiAddress"`
@@ -480,6 +487,11 @@ func (conf *Conf) setDefaults() {
 	conf.AuthMethod = AuthMethodInternal
 	conf.AuthInternalUsers = deepClone(reflect.ValueOf(defaultAuthInternalUsers)).Interface().([]AuthInternalUser)
 	conf.AuthJWTClaimKey = "mediamtx_permissions"
+
+	// Web UI
+	conf.UIAddress = ":8050"
+	conf.UIServerKey = "auto.key"
+	conf.UIServerCert = "auto.crt"
 
 	// Control API
 	conf.APIAddress = ":9997"
@@ -714,6 +726,22 @@ func (conf *Conf) validate(l logger.Writer) error {
 		conf.HasDeprecatedCredentials = true
 	} else {
 		conf.HasDeprecatedCredentials = false
+	}
+
+	// Web UI
+
+	if conf.UI {
+		if !conf.API || !conf.PPROF {
+			return fmt.Errorf("'ui' requires both 'api' and 'pprof' to be enabled")
+		}
+		if conf.UIAddress == "" {
+			return fmt.Errorf("'uiAddress' must be set when UI is enabled")
+		}
+		_, rawPort, err := net.SplitHostPort(conf.UIAddress)
+		port, portErr := strconv.ParseUint(rawPort, 10, 16)
+		if err != nil || portErr != nil || port == 0 {
+			return fmt.Errorf("'uiAddress' must contain a fixed port")
+		}
 	}
 
 	// Control API (deprecated params)

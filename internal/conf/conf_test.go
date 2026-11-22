@@ -1653,6 +1653,29 @@ func TestAlwaysAvailableFileErrorMagicBytes(t *testing.T) {
 	require.EqualError(t, err, "invalid 'alwaysAvailableFile': file is not MP4, magic bytes are [69 70 71 72]")
 }
 
+func TestUIDependencies(t *testing.T) {
+	for _, ca := range []struct {
+		name   string
+		config string
+		valid  bool
+	}{
+		{"UI disabled", "ui: false\n", true},
+		{"both missing", "ui: true\n", false},
+		{"API missing", "ui: true\npprof: true\n", false},
+		{"PPROF missing", "ui: true\napi: true\n", false},
+		{"both enabled", "ui: true\napi: true\npprof: true\n", true},
+	} {
+		t.Run(ca.name, func(t *testing.T) {
+			_, _, err := conf.Load(createTempFile(t, []byte(ca.config)), nil, nil)
+			if ca.valid {
+				require.NoError(t, err)
+			} else {
+				require.EqualError(t, err, "'ui' requires both 'api' and 'pprof' to be enabled")
+			}
+		})
+	}
+}
+
 func TestDefaultConfFile(t *testing.T) {
 	func() {
 		conf1, confPath1, err := conf.Load("../../mediamtx.yml", nil, nil)

@@ -39,6 +39,7 @@ import (
 	"github.com/bluenviron/mediamtx/internal/servers/rtsp"
 	"github.com/bluenviron/mediamtx/internal/servers/srt"
 	"github.com/bluenviron/mediamtx/internal/servers/webrtc"
+	"github.com/bluenviron/mediamtx/internal/ui"
 	"github.com/bluenviron/mediamtx/internal/upgrade"
 )
 
@@ -225,6 +226,7 @@ type Core struct {
 	srtServer       *srt.Server
 	moqServer       *moq.Server
 	api             *api.API
+	ui              *ui.Server
 	confWatcher     *confwatcher.ConfWatcher
 
 	confMutex       sync.RWMutex
@@ -1053,6 +1055,13 @@ func (p *Core) createResources(initial bool) error {
 		p.api = i
 	}
 
+	if p.conf.UI && p.ui == nil {
+		err = p.createUI()
+		if err != nil {
+			return err
+		}
+	}
+
 	if initial && p.confPath != "" {
 		cf := &confwatcher.ConfWatcher{FilePath: p.confPath}
 		err = cf.Initialize()
@@ -1373,6 +1382,25 @@ func (p *Core) closeResources(newConf *conf.Conf) error {
 	if newConf == nil && p.confWatcher != nil {
 		p.confWatcher.Close()
 		p.confWatcher = nil
+	}
+
+	if p.ui != nil && (newConf == nil ||
+		newConf.UI != p.conf.UI ||
+		newConf.UIAddress != p.conf.UIAddress ||
+		newConf.UIServerCert != p.conf.UIServerCert ||
+		newConf.UIServerKey != p.conf.UIServerKey ||
+		newConf.ReadTimeout != p.conf.ReadTimeout ||
+		newConf.WriteTimeout != p.conf.WriteTimeout ||
+		newConf.DumpPackets != p.conf.DumpPackets ||
+		((p.conf.API || newConf.API) && closeAPI) ||
+		((p.conf.Metrics || newConf.Metrics) && closeMetrics) ||
+		((p.conf.PPROF || newConf.PPROF) && closePPROF) ||
+		((p.conf.Playback || newConf.Playback) && closePlaybackServer) ||
+		((p.conf.HLS || newConf.HLS) && closeHLSServer) ||
+		((p.conf.WebRTC || newConf.WebRTC) && closeWebRTCServer) ||
+		((p.conf.MoQ || newConf.MoQ) && closeMoQServer)) {
+		p.ui.Close()
+		p.ui = nil
 	}
 
 	if p.api != nil {
