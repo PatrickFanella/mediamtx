@@ -62,7 +62,7 @@ func requestUI(t *testing.T, hc *http.Client, method, url, body string) (*uiResp
 
 func TestCoreUI(t *testing.T) {
 	startForUI(t, "rtsp: no\nrtmp: no\nwebrtc: no\nsrt: no\nmoq: no\n"+
-		"ui: yes\nuiAddress: 127.0.0.1:18050\napi: yes\npprof: yes\npaths:\n  all_others:\n")
+		"ui: yes\nuiAddress: 127.0.0.1:18050\napi: yes\npprof: yes\nplayback: yes\npaths:\n  all_others:\n")
 	hc := clientForUI(t)
 	base := "https://127.0.0.1:18050"
 
@@ -89,8 +89,12 @@ func TestCoreUI(t *testing.T) {
 	require.Equal(t, http.StatusFound, res.StatusCode)
 	require.Equal(t, "/nested/cam/?x=%2F", res.Header.Get("Location"))
 
+	res, body := requestUI(t, hc, http.MethodGet, base+"/playback/list", "")
+	require.Equal(t, http.StatusBadRequest, res.StatusCode)
+	require.Contains(t, string(body), "invalid path name")
+
 	for _, path := range []string{
-		"/apiary/v3/info", "/moq/nested/cam/", "/webrtc/nested/cam/", "/metrics", "/playback/list",
+		"/apiary/v3/info", "/moq/nested/cam/", "/webrtc/nested/cam/", "/metrics",
 	} {
 		res, _ = requestUI(t, hc, http.MethodGet, base+path, "")
 		require.Equal(t, http.StatusNotFound, res.StatusCode, path)
@@ -117,10 +121,10 @@ func TestCoreUI(t *testing.T) {
 		require.Equal(t, http.StatusUnauthorized, nonAdminRes.StatusCode)
 	})
 
-	for _, patch := range []string{`{"api":false}`, `{"pprof":false}`} {
+	for _, patch := range []string{`{"api":false}`, `{"pprof":false}`, `{"playback":false}`} {
 		rejected, body := requestUI(t, hc, http.MethodPatch, base+"/api/v3/config/global/patch", patch)
 		require.Equal(t, http.StatusBadRequest, rejected.StatusCode)
-		require.Contains(t, string(body), "'ui' requires both 'api' and 'pprof' to be enabled")
+		require.Contains(t, string(body), "'ui' requires 'api', 'pprof' and 'playback' to be enabled")
 	}
 
 	res, _ = requestUI(t, hc, http.MethodPatch, base+"/api/v3/config/global/patch", `{"hls":false}`)
@@ -150,7 +154,7 @@ func TestCoreUI(t *testing.T) {
 
 func TestCoreUIConcurrentReload(t *testing.T) {
 	startForUI(t, "rtsp: no\nrtmp: no\nhls: no\nwebrtc: no\nsrt: no\nmoq: no\n"+
-		"ui: yes\nuiAddress: 127.0.0.1:18050\napi: yes\npprof: yes\npaths:\n  test:\n")
+		"ui: yes\nuiAddress: 127.0.0.1:18050\napi: yes\npprof: yes\nplayback: yes\npaths:\n  test:\n")
 	hc := clientForUI(t)
 	initial, _ := requestUI(t, hc, http.MethodGet, "https://127.0.0.1:18050/", "")
 
@@ -196,7 +200,7 @@ func TestCoreUIConcurrentReload(t *testing.T) {
 
 func TestCoreUIMoQ(t *testing.T) {
 	startForUI(t, "rtsp: no\nrtmp: no\nhls: no\nwebrtc: no\nsrt: no\n"+
-		"ui: yes\nuiAddress: 127.0.0.1:18050\napi: yes\npprof: yes\n"+
+		"ui: yes\nuiAddress: 127.0.0.1:18050\napi: yes\npprof: yes\nplayback: yes\n"+
 		"moqHTTP2Address: 127.0.0.1:18892\nmoqHTTP3Address: 127.0.0.1:18892\nmoqQUICAddress: 127.0.0.1:0\n")
 	hc := clientForUI(t)
 	base := "https://127.0.0.1:18050"

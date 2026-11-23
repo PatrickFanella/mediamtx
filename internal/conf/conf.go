@@ -731,8 +731,8 @@ func (conf *Conf) validate(l logger.Writer) error {
 	// Web UI
 
 	if conf.UI {
-		if !conf.API || !conf.PPROF {
-			return fmt.Errorf("'ui' requires both 'api' and 'pprof' to be enabled")
+		if !conf.API || !conf.PPROF || !conf.Playback {
+			return fmt.Errorf("'ui' requires 'api', 'pprof' and 'playback' to be enabled")
 		}
 		if conf.UIAddress == "" {
 			return fmt.Errorf("'uiAddress' must be set when UI is enabled")

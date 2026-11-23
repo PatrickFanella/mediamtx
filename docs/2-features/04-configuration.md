@@ -94,9 +94,10 @@ To use the dashboard, [build MediaMTX with the embedded Web UI assets](../7-misc
 ui: true
 api: true
 pprof: true
+playback: true
 ```
 
-The UI is off by default. MediaMTX rejects `ui: true` unless both the [Control API](20-control-api.md) (`api: true`) and [PPROF](22-monitor-performance.md) (`pprof: true`) are explicitly enabled. Keep access to administrative services restricted to trusted users or networks; see [Authentication](05-authentication.md).
+MediaMTX rejects `ui: true` unless the [Control API](20-control-api.md), [PPROF](22-monitor-performance.md), and [playback server](09-playback.md) are all enabled. Keep access to administrative services restricted to trusted users or networks; see [Authentication](05-authentication.md).
 
 Open `https://localhost:8050/` when running MediaMTX locally. The UI is HTTPS only, and `uiAddress` defaults to `:8050`. With the default `uiServerCert: auto.crt` and `uiServerKey: auto.key`, MediaMTX reuses the files if present or generates a self-signed pair in its working directory, as it does for MoQ. A browser may warn about or reject a self-signed certificate. For normal deployments, set both options to a certificate trusted by your browsers and its matching private key.
 
@@ -112,4 +113,4 @@ The UI serves these endpoints on the same origin only when the corresponding ser
 | `/pprof` | `pprof` |
 | `/metrics` | `metrics` |
 
-Enable the server for the dashboard's selected live protocol to play live streams, and `playback` to view recordings. MoQ WebTransport at `/moq` uses HTTP/3 over UDP on the same port as the TCP HTTPS listener. To use it, allow UDP as well as TCP on the configured port (`8050` by default).
+Enable the server for the dashboard's selected live protocol to play live streams. MoQ WebTransport at `/moq` uses HTTP/3 over UDP on the same port as the TCP HTTPS listener. To use it, allow UDP as well as TCP on the configured port (`8050` by default).

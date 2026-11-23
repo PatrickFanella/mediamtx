@@ -147,7 +147,7 @@ authJWTAudience:
 ###############################################
 # Global settings -> Web UI
 
-# Enable the embedded Web UI server. Requires api and pprof to be enabled.
+# Enable the embedded Web UI server. Requires api, pprof and playback to be enabled.
 # HTTPS is always required.
 ui: true
 # Address of the TCP/HTTPS listener, with a fixed port. When MoQ is enabled,
@@ -342,7 +342,7 @@ hlsAllowOrigins: ["*"]
 hlsTrustedProxies: []
 # By default, HLS is generated only when requested by a user.
 # This option allows to generate it always, avoiding the delay between request and generation.
-hlsAlwaysRemux: false
+hlsAlwaysRemux: true
 # Variant of the HLS protocol to use. Available options are:
 # * mpegts - uses MPEG-TS segments, for maximum compatibility.
 # * fmp4 - uses fragmented MP4 segments, more efficient.

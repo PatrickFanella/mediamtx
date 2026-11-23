@@ -1660,17 +1660,18 @@ func TestUIDependencies(t *testing.T) {
 		valid  bool
 	}{
 		{"UI disabled", "ui: false\n", true},
-		{"both missing", "ui: true\n", false},
-		{"API missing", "ui: true\npprof: true\n", false},
-		{"PPROF missing", "ui: true\napi: true\n", false},
-		{"both enabled", "ui: true\napi: true\npprof: true\n", true},
+		{"all missing", "ui: true\n", false},
+		{"API missing", "ui: true\npprof: true\nplayback: true\n", false},
+		{"PPROF missing", "ui: true\napi: true\nplayback: true\n", false},
+		{"playback missing", "ui: true\napi: true\npprof: true\n", false},
+		{"all enabled", "ui: true\napi: true\npprof: true\nplayback: true\n", true},
 	} {
 		t.Run(ca.name, func(t *testing.T) {
 			_, _, err := conf.Load(createTempFile(t, []byte(ca.config)), nil, nil)
 			if ca.valid {
 				require.NoError(t, err)
 			} else {
-				require.EqualError(t, err, "'ui' requires both 'api' and 'pprof' to be enabled")
+				require.EqualError(t, err, "'ui' requires 'api', 'pprof' and 'playback' to be enabled")
 			}
 		})
 	}
