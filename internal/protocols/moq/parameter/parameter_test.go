@@ -55,7 +55,7 @@ func TestUnmarshal(t *testing.T) {
 func TestMarshal(t *testing.T) {
 	for _, ca := range cases {
 		t.Run(ca.name, func(t *testing.T) {
-			buf := make([]byte, ca.dec.MarshalSize())
+			buf := make([]byte, ca.dec.MarshalSize(version.Draft19))
 			ca.dec.MarshalTo(buf, version.Draft19)
 			require.Equal(t, ca.enc, buf)
 		})
@@ -70,7 +70,7 @@ func TestIncludeProperties(t *testing.T) {
 		require.Equal(t, 2, n)
 		require.Equal(t, parameter.Parameters{&parameter.IncludeProperties{Value: false}}, params)
 
-		buf := make([]byte, params.MarshalSize())
+		buf := make([]byte, params.MarshalSize(versio))
 		params.MarshalTo(buf, versio)
 		require.Equal(t, []byte{0x35, 0x00}, buf)
 	}
@@ -119,7 +119,7 @@ func FuzzUnmarshal(f *testing.F) {
 			return
 		}
 
-		buf = make([]byte, params.MarshalSize())
+		buf = make([]byte, params.MarshalSize(version.Draft19))
 		params.MarshalTo(buf, version.Draft19)
 	})
 }

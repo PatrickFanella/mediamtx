@@ -18,10 +18,12 @@ const (
 	Draft20 Version = 20
 	Draft21 Version = 21
 	Draft22 Version = 22
+	Draft23 Version = 23
 )
 
 // List contains supported versions, ordered from most preferred to least preferred.
 var List = []Version{
+	Draft23,
 	Draft22,
 	Draft21,
 	Draft20,
@@ -55,7 +57,7 @@ func Parse(value string) (Version, bool) {
 	tmp := Version(n)
 
 	switch tmp {
-	case Draft16, Draft17, Draft18, Draft19, Draft20, Draft21, Draft22:
+	case Draft16, Draft17, Draft18, Draft19, Draft20, Draft21, Draft22, Draft23:
 		return tmp, true
 	default:
 		return 0, false
